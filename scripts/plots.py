@@ -51,8 +51,12 @@ def _save_three(canonical, random, other, out_stem, plot_fn):
 
 
 def plot_mean_depth(df: pd.DataFrame, outdir: Path) -> list[Path]:
-    """Bar chart of mean depth — linear and log+1 scale, split into three groups each."""
+    """Bar chart of mean depth — linear and log+1 scale, split into three groups each.
+
+    Also saves no-chrM variants of the canonical plots.
+    """
     canonical, random, other = _split_groups(df)
+    canonical_no_chrM = canonical[~canonical["chromosome"].isin({"chrM", "chrMT"})]
     genome_mean = df["mean_depth"].mean()
     colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
 
@@ -88,8 +92,19 @@ def plot_mean_depth(df: pd.DataFrame, outdir: Path) -> list[Path]:
         plt.close(fig)
 
     saved = []
-    saved += _save_three(canonical, random, other, outdir / "mean_depth",      _plot_linear)
-    saved += _save_three(canonical, random, other, outdir / "mean_depth_log",  _plot_log)
+    saved += _save_three(canonical, random, other, outdir / "mean_depth",     _plot_linear)
+    saved += _save_three(canonical, random, other, outdir / "mean_depth_log", _plot_log)
+
+    # no-chrM canonical variants so autosomes and sex chromosomes are readable
+    if not canonical_no_chrM.empty:
+        sdf = _sort_df(canonical_no_chrM)
+        p = outdir / "mean_depth_canonical_no_chrM.png"
+        _plot_linear(sdf, p, "canonical chromosomes (no chrM)")
+        saved.append(p)
+        p = outdir / "mean_depth_log_canonical_no_chrM.png"
+        _plot_log(sdf, p, "canonical chromosomes (no chrM)")
+        saved.append(p)
+
     return saved
 
 
@@ -121,8 +136,12 @@ def plot_coverage_breadth(df: pd.DataFrame, outdir: Path) -> list[Path]:
 
 
 def plot_depth_distribution(df: pd.DataFrame, outdir: Path) -> list[Path]:
-    """Mean +/- SD scatter with median overlay — linear and log+1 scale, split into three groups each."""
+    """Mean +/- SD scatter with median overlay — linear and log+1 scale, split into three groups each.
+
+    Also saves no-chrM variants of the canonical plots.
+    """
     canonical, random, other = _split_groups(df)
+    canonical_no_chrM = canonical[~canonical["chromosome"].isin({"chrM", "chrMT"})]
     colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
 
     def _plot_linear(sdf, path, label):
@@ -168,8 +187,19 @@ def plot_depth_distribution(df: pd.DataFrame, outdir: Path) -> list[Path]:
         plt.close(fig)
 
     saved = []
-    saved += _save_three(canonical, random, other, outdir / "depth_distribution",      _plot_linear)
-    saved += _save_three(canonical, random, other, outdir / "depth_distribution_log",  _plot_log)
+    saved += _save_three(canonical, random, other, outdir / "depth_distribution",     _plot_linear)
+    saved += _save_three(canonical, random, other, outdir / "depth_distribution_log", _plot_log)
+
+    # no-chrM canonical variants so autosomes and sex chromosomes are readable
+    if not canonical_no_chrM.empty:
+        sdf = _sort_df(canonical_no_chrM)
+        p = outdir / "depth_distribution_canonical_no_chrM.png"
+        _plot_linear(sdf, p, "canonical chromosomes (no chrM)")
+        saved.append(p)
+        p = outdir / "depth_distribution_log_canonical_no_chrM.png"
+        _plot_log(sdf, p, "canonical chromosomes (no chrM)")
+        saved.append(p)
+
     return saved
 
 
