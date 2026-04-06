@@ -1,0 +1,9 @@
+*.cram
+*.crai
+*.fa
+*.fai
+*.png
+*.tsv
+*.log
+output/
+data/
